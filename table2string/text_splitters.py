@@ -25,9 +25,6 @@ class BaseTextSplitter:
         """
         lines = text.splitlines() or [""]
 
-        if width is None:
-            width = len(max(lines, key=len))
-
         result_lines: list[str] = []
         result_symbols: list[str] = []
 
@@ -37,14 +34,15 @@ class BaseTextSplitter:
                 result_symbols.append(" ")
             else:
                 while line:
-                    if get_text_width_in_console(line) <= width:
+                    if width is None or get_text_width_in_console(line) <= width:
                         result_lines.append(line)
                         result_symbols.append(" ")
                         line = ""
                     else:
-                        w = 0
                         assert width >= 1, width
-                        while get_text_width_in_console(line[:w]) <= width - 1:
+                        # Always consume one character, even if it is wider than the cell.
+                        w = 1
+                        while get_text_width_in_console(line[: w + 1]) <= width:
                             w += 1
                         result_lines.append(line[:w])
                         result_symbols.append(line_break_symbol)

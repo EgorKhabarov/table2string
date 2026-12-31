@@ -70,6 +70,22 @@ def test_split_text():
     )
 
 
+def test_split_text_unlimited_width():
+    assert split_text("中文")[0] == ["中文"]
+
+
+def test_split_text_console_width():
+    assert split_text("ab界c", width=3)[:2] == (["ab", "界c"], ["/", " "])
+    assert split_text("a\u0301b", width=1)[0] == ["a\u0301", "b"]
+    assert split_text("界a", width=1)[0] == ["界", "a"]
+
+
+def test_table_wraps_before_wide_character():
+    assert Table([("ab界c",)]).stringify(max_width=(3,)) == (
+        "+-----+\n| ab /|\n| 界c |\n+-----+"
+    )
+
+
 def test_color_escape_sequence():
     assert split_text("\x1b[34mbl\nue\x1b[0m text")[0] == [
         "\x1b[34mbl\x1b[0m",
@@ -340,7 +356,8 @@ def test_osc_link_escape_sequence():
         width=3,
     )[0] == [
         "\x1b[1m\x1b[38;2;255;0;0mW\x1b]8;;https://link.com\x1b\\中\x1b]8;;\x1b\\\x1b[0m",
-        "\x1b[3mi—\x1b[4m😈\x1b[0m",
+        "\x1b[3mi—\x1b[0m",
+        "\x1b[3m\x1b[4m😈\x1b[0m",
         "\x1b[9m\x1b[35mZ\x1b[0m",
     ]
 
